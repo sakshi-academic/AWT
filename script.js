@@ -17,6 +17,18 @@ platform.src='./images/platform.png'
 let hillImg=new Image()
 hillImg.src='./images/hills.png'
 
+let spriteRunLeft=new Image()
+spriteRunLeft.src="./images/spriteRunLeft.png"
+
+let spriteRunRight=new Image()
+spriteRunRight.src="./images/spriteRunRight.png"
+
+let spriteStandLeft=new Image()
+spriteStandLeft.src="./images/spriteStandLeft.png"
+
+ let spriteStandRight=new Image()
+ spriteStandRight.src="./images/spriteStandRight.png"
+
 const leftLimit=100;
 const rightLimit=width/2;
 const keys={
@@ -72,11 +84,11 @@ class Platform{
 }
 
 class Player{
-    constructor(xpos,ypos,width,height,color,velocity,platform){
+    constructor(xpos,ypos,color,velocity,platform){
           this.xpos=xpos;
           this.ypos=ypos;
-          this.width=width;
-          this.height=height;
+          this.width=66;
+          this.height=150;
           this.color=color;
           this.velocity={
             x:0,
@@ -86,12 +98,43 @@ class Player{
           this.onGround=false
           this.jumpHold=false
           this.platforms=platform
+
+          this.frames=0
+          this.sprites={
+            stand:{
+             right:spriteStandRight,
+             left:spriteStandLeft,
+             cropwidth:177,
+             width:66
+                
+
+            },
+            run:{
+                right:spriteRunRight,
+                left:spriteRunLeft,
+                cropwidth:341,
+                width:127.50
+
+            }
+          }
+          this.currentSpriteImage=this.sprites.stand.right
+          this.currentCropWidth=177
+         
     }
     draw(context){
-        context.fillStyle=this.color
-        context.fillRect(this.xpos,this.ypos,this.width,this.height)
+        // context.fillStyle=this.color
+        // context.fillRect(this.xpos,this.ypos,this.width,this.height)
+        context.drawImage(this.currentSpriteImage,
+            this.frames*this.currentCropWidth,0,this.currentCropWidth,400,
+            this.xpos,this.ypos,this.width,this.height)
     }
     animate(context){
+        this.frames++
+        if(this.frames>56 && (this.sprites.stand.right===this.currentSpriteImage || this.sprites.stand.left===this.currentSpriteImage ))this.frames=0
+        if(this.frames>29 &&(this.sprites.run.right===this.currentSpriteImage || this.sprites.run.left===this.currentSpriteImage )){
+            this.frames=0
+        }
+
         //   context.clearRect(0,0,width,height)
           
           if(this.jumpHold && this.velocity.y>=0){
@@ -202,7 +245,7 @@ let platforms=[
     // new Platform(250,250,200,50,'rgb(37, 237, 51)'),
 ]
 
-let player1=new Player(200,200,50,50,'rgb(239, 239, 53)',5,platforms)
+let player1=new Player(200,200,'rgb(239, 239, 53)',5,platforms)
 player1.draw(context)
 
 function animatePlayer(){
@@ -260,10 +303,17 @@ window.addEventListener('keydown',(e)=>{
 
    }
    if(e.key==="ArrowLeft"){
+    player1.currentSpriteImage=player1.sprites.run.left
+    player1.currentCropWidth=player1.sprites.run.cropwidth
+    player1.width=player1.sprites.run.width
     player1.velocity.x=-5
     keys.left.pressed=true;
    }
    if(e.key==="ArrowRight"){
+     player1.currentSpriteImage=player1.sprites.run.right
+    player1.currentCropWidth=player1.sprites.run.cropwidth
+    player1.width=player1.sprites.run.width
+ 
         player1.velocity.x=5
         keys.right.pressed=true;
    }
@@ -273,10 +323,17 @@ window.addEventListener('keyup',(e)=>{
         player1.jumpHold=false
     }
 if(e.key==="ArrowLeft"){
+        player1.currentSpriteImage=player1.sprites.stand.left
+    player1.currentCropWidth=player1.sprites.stand.cropwidth
+    player1.width=player1.sprites.stand.width
     player1.velocity.x=0
     keys.left.pressed=false;
 }
 if(e.key==="ArrowRight"){
+     player1.currentSpriteImage=player1.sprites.stand.right
+    player1.currentCropWidth=player1.sprites.stand.cropwidth
+    player1.width=player1.sprites.stand.width
+
     player1.velocity.x=0
     keys.right.pressed=false
 }
